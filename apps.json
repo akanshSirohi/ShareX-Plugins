@@ -30,5 +30,13 @@
     "author": "Akansh Sirohi",
     "version": "1.0.0",
     "versionCode": 1
+  },
+  {
+    "name": "ShareX Dropboard",
+    "package": "sharex.dropboard.plugin",
+    "description": "Send links, text, code, and images between connected browsers.",
+    "author": "ShareX contributors",
+    "version": "1.1.1",
+    "versionCode": 3
   }
 ]
