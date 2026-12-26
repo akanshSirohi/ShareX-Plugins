@@ -1,5 +1,15 @@
 # ShareX Next.js plugin starter
 
+Try ShareX plugin messaging and storage with this developer starter. Connect two browser profiles to the same ShareX host to send a message between them. Add a note to check that the host's plugin database saves it.
+
+## Try it in ShareX
+
+1. Install the starter from the Plugin Store and start sharing in ShareX.
+2. Open the installed plugin in two browsers or browser profiles. Approve the starter's plugin permissions when ShareX asks.
+3. Send a message between the connected browsers or add a note and reload to check storage.
+
+Use the development instructions below to build your own plugin from the starter.
+
 Develop on your computer while ShareX on your phone provides WebSocket messaging and a persistent JSON database. No source files need to be copied to the phone. The production build is a static plugin ZIP.
 
 ## Start development

@@ -1,5 +1,13 @@
 # Bingo · ShareX plugin
 
+Play a two-player game of Bingo with a friend connected to the same ShareX host.
+
+## Play a game
+
+1. Install Bingo in ShareX, start sharing, and open Bingo in both browsers.
+2. Create a room in one browser and share the six-character code. Enter the code in the other browser to join.
+3. Take turns calling a number. Each call marks that number on both cards. Complete five lines to win.
+
 A live two-player Bingo game. One player creates a room and shares its six-character code; the other joins with that code. Each player gets a private, shuffled card containing the numbers 1–25. The host calls first, then players alternate calling one unmarked number at a time. Each call marks the number on both cards.
 
 Each completed row, column, or full diagonal crosses off the next letter in B-I-N-G-O. Both corner-to-corner diagonals count. A single call can finish multiple lines and cross off multiple letters. The first player to complete at least five lines wins. If both reach five lines on the same call, the game is a draw. Each player sees only their own card and letter progress.
