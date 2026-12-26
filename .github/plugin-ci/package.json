@@ -1,0 +1,1 @@
+{"name":"sharex-plugin-ci","private":true,"type":"module","dependencies":{"jszip":"3.10.1","playwright":"1.58.2"}}
