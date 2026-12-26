@@ -1,0 +1,70 @@
+name: Plugin Release
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  plugin-release-check:
+    name: Plugin Release Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            .github/plugin-ci/package-lock.json
+            */package-lock.json
+      - name: Validate catalog and committed ZIPs
+        run: |
+          npm ci --prefix .github/plugin-ci
+          node .github/plugin-ci/check.mjs catalog
+      - name: Select plugins to build
+        id: changed
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node .github/plugin-ci/check.mjs changed "$BASE_SHA" > "$RUNNER_TEMP/changed-plugins"
+          if [ -s "$RUNNER_TEMP/changed-plugins" ]; then
+            echo 'any=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test installed connections in committed ZIPs
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          .github/plugin-ci/node_modules/.bin/playwright install --with-deps chromium
+          mapfile -t plugins < "$RUNNER_TEMP/changed-plugins"
+          node .github/plugin-ci/check.mjs smoke "${plugins[@]}"
+      - name: Build and test ZIPs from source
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          while IFS= read -r plugin; do
+            npm ci --prefix "$plugin"
+            npm run package --prefix "$plugin"
+            npm test --if-present --prefix "$plugin"
+            node .github/plugin-ci/check.mjs smoke "$plugin"
+            mkdir -p "$RUNNER_TEMP/plugin-zips/$plugin/sharex_dist"
+            cp "$plugin/sharex_dist/$plugin.zip" "$RUNNER_TEMP/plugin-zips/$plugin/sharex_dist/"
+          done < "$RUNNER_TEMP/changed-plugins"
+      - name: Upload verified ZIPs
+        if: steps.changed.outputs.any == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sharex-plugin-zips
+          path: ${{ runner.temp }}/plugin-zips/
+          if-no-files-found: error
+      - name: Verify published download paths
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/plugin-ci/check.mjs download "$GITHUB_REPOSITORY" "$GITHUB_SHA"
