@@ -28,7 +28,7 @@ Edit `config.json` first. The package controls the database namespace, installed
 The starter includes:
 
 - WebSocket connection status, reconnect handling, and connected browsers.
-- Messages sent to other browsers using the same plugin.
+- Messages sent to a selected browser or everyone using the same plugin.
 - Persistent notes using the SDK database API.
 - A development connection bubble supplied by ShareX SDK.
 

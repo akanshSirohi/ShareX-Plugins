@@ -5,6 +5,7 @@ import SharexSDK from "sharex-sdk";
 import plugin from "../config.json";
 
 const development = process.env.NODE_ENV === "development";
+const peerName = (peer) => peer.public_data?.name || "Browser " + peer.uuid.slice(0, 8);
 
 export default function Starter() {
   const sdkRef = useRef(null);
@@ -14,16 +15,25 @@ export default function Starter() {
   );
   const [connected, setConnected] = useState(false);
   const [users, setUsers] = useState([]);
+  const [recipient, setRecipient] = useState("everyone");
+  const [messageStatus, setMessageStatus] = useState("");
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("Hello from my plugin!");
   const [notes, setNotes] = useState([]);
   const [databaseReady, setDatabaseReady] = useState(false);
   const [note, setNote] = useState("My first saved note");
+  const selectedPeer = users.find((user) => user.uuid === recipient);
+  const canSend = connected && Boolean(message.trim()) &&
+    (recipient === "everyone" ? users.length > 0 : Boolean(selectedPeer));
 
   useEffect(() => {
     let sdk;
     let disposed = false;
-    const refreshUsers = () => sdk.getAllUsers(setUsers);
+    const refreshUsers = () => sdk.getAllUsers((peers) => {
+      if (!disposed && sdk.connectionStatus) {
+        setUsers(peers.filter((peer) => peer.uuid !== sdk.getMyUUID()));
+      }
+    });
     const refreshNotes = () =>
       databaseRef.current?.find("notes", (result) =>
         setNotes(result.data || []),
@@ -35,7 +45,6 @@ export default function Starter() {
         ...(development ? { development: { package_name: plugin.package } } : {}),
       });
       sdkRef.current = sdk;
-      setStatus("Connecting");
       sdk.init((action, data) => {
         if (disposed) return;
         if (action === "open" || action === "reconnect") {
@@ -83,20 +92,18 @@ export default function Starter() {
   const send = (event) => {
     event.preventDefault();
     const sdk = sdkRef.current;
-    if (!sdk?.connectionStatus || !message.trim()) return;
-    sdk.getAllUsers((peers) => {
-      const recipients = peers.filter((user) => user.uuid !== sdk.getMyUUID());
-      recipients.forEach((user) => sdk.sendMsg(user.uuid, message));
+    if (!sdk?.connectionStatus || !canSend) return;
+    const targets = recipient === "everyone" ? users : [selectedPeer];
+    try {
+      targets.forEach((peer) => sdk.sendMsg(peer.uuid, message.trim()));
+      const destination = selectedPeer ? peerName(selectedPeer) : `${targets.length} browser(s)`;
       setMessages((items) =>
-        [
-          {
-            text: `Sent to ${recipients.length} browser(s): ${message}`,
-            received: false,
-          },
-          ...items,
-        ].slice(0, 20),
+        [{ text: `To ${destination}: ${message.trim()}`, received: false }, ...items].slice(0, 20),
       );
-    });
+      setMessageStatus(`Message sent to ${destination}.`);
+    } catch {
+      setMessageStatus("Connection changed while sending. Check your connection before retrying.");
+    }
   };
 
   const saveNote = (event) => {
@@ -141,7 +148,7 @@ export default function Starter() {
           <p className="eyebrow">01 / WEBSOCKET</p>
           <h2>Say hello</h2>
           <p>
-            {users.length} connected browser(s). Messages stay within this
+            {users.length} other connected browser(s). Messages stay within this
             plugin.
           </p>
           <form onSubmit={send}>
@@ -151,10 +158,19 @@ export default function Starter() {
               value={message}
               onChange={(event) => setMessage(event.target.value)}
             />
-            <button disabled={!connected} type="submit">
+            <label className="recipient-label" htmlFor="recipient">Send to</label>
+            <select id="recipient" value={recipient} disabled={!connected || !users.length}
+              onChange={(event) => setRecipient(event.target.value)}>
+              <option value="everyone">Everyone</option>
+              {recipient !== "everyone" && !selectedPeer &&
+                <option value={recipient} disabled>Browser disconnected</option>}
+              {users.map((peer) => <option key={peer.uuid} value={peer.uuid}>{peerName(peer)}</option>)}
+            </select>
+            <button disabled={!canSend} type="submit">
               Send message
             </button>
           </form>
+          <p className="hint" role="status">{messageStatus}</p>
           <ul className="items">
             {messages.map((item, index) => (
               <li key={index}>
