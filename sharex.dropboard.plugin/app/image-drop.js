@@ -28,6 +28,7 @@ export function readImage(file) {
         id: Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
           byte.toString(16).padStart(2, "0")).join(""),
         name: file.name.slice(0, 160) || "Image",
+        file,
         data: reader.result,
       });
       preview.src = reader.result;

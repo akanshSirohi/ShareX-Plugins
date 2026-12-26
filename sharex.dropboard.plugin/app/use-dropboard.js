@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import SharexSDK from "sharex-sdk";
 import plugin from "../config.json";
-import { validImageData } from "./image-drop";
+import { readImage, validImageData } from "./image-drop";
 import { clearStoredDrops } from "./clear-history";
 
 export const development = process.env.NODE_ENV === "development";
@@ -251,6 +251,7 @@ export function useDropboard() {
       current.pending = false;
       setSending(false);
       if (result.status !== "success") {
+        if (drop.fileId) current.sdk.deleteFile(drop.fileId).catch(() => {});
         setFeedback("Could not save drop. Try again.");
         return;
       }
@@ -267,11 +268,14 @@ export function useDropboard() {
     };
     const saveDrop = () => current.database.insert("drops", drop, { uuid: true }, finish);
     if (image) {
-      current.sdk.createJSONFile(drop.id, { image: image.data }, (result) => {
-        if (!stillSending()) return;
-        if (result.result === true) saveDrop();
-        else finish({ status: "fail" });
-      });
+      current.sdk.createFile(image.file).then(({ id }) => {
+        if (!stillSending()) {
+          current.sdk.deleteFile(id).catch(() => {});
+          return;
+        }
+        drop.fileId = id;
+        saveDrop();
+      }).catch(() => finish({ status: "fail" }));
     } else {
       saveDrop();
     }
@@ -284,19 +288,26 @@ export function useDropboard() {
     current.openingImage = drop.id;
     setOpeningImage(drop.id);
     setFeedback("");
-    current.sdk.readJSONFile(drop.id, (response) => {
+    const finish = (data, name = drop.body) => {
       if (session.current !== current || current.openingImage !== drop.id) return;
       current.openingImage = "";
       setOpeningImage("");
-      let data;
-      try {
-        data = JSON.parse(response.data)?.image;
-      } catch {
-        // A missing or unreadable image is reported below.
-      }
-      if (validImageData(data)) onSuccess({ name: drop.body, data });
+      if (validImageData(data)) onSuccess({ name, data });
       else setFeedback("Could not open this image.");
-    });
+    };
+    if (drop.fileId) {
+      current.sdk.readFile(drop.fileId)
+        .then(async ({ blob, metadata }) => {
+          const { data } = await readImage(new File([blob], metadata.filename, { type: blob.type }));
+          finish(data, metadata.filename);
+        }).catch(() => finish(null));
+    } else {
+      current.sdk.readJSONFile(drop.id, (response) => {
+        let data;
+        try { data = JSON.parse(response.data)?.image; } catch { /* Invalid legacy image. */ }
+        finish(data);
+      });
+    }
   }
 
   function clearHistory(finish) {

@@ -2,9 +2,15 @@
 
 Send links, text, code, and images to another browser connected to the same ShareX host. Activity history and image files live in plugin storage on that host. Device names, browser identities, and pins are stored in the browser. Use separate browsers, profiles, or devices to test a handoff. Tabs in the same profile share a device identity.
 
-Choose **Add image** or paste an image into the composer. Preview it, choose a recipient, and send. Supported formats are PNG, JPEG, WebP, and GIF up to 5 MiB per image. Click the image filename in Activity to open it and use **Download image** to save it. Both browsers need Dropboard 1.1.0 or newer to see image drops.
+Choose **Add image** or paste an image into the composer. Preview it, choose a recipient, and send. Supported formats are PNG, JPEG, WebP, and GIF up to 5 MiB per image. Click the image filename in Activity to open it and use **Download image** to save it.
 
-Choose **Clear shared history** in Activity and type `delete` to clear existing drops for every device using the same Dropboard storage. Development and installed histories are separate. The SDK overwrites each recorded image file with an empty JSON object before deleting the history records. It cannot remove the empty files or discover unreferenced files left behind by interrupted uploads.
+New image drops use the ShareX binary file API and retain their original filename and bytes. For new image drops, update both browsers to Dropboard 1.2.0 and use a ShareX Android build that supports the plugin file API. Dropboard 1.2.0 can still open images sent by older versions.
+
+Choose **Clear shared history** in Activity and type `delete` to delete drop records and their linked image files for every device using the same storage. Development and installed histories are separate.
+
+## Screenshots
+
+The gallery shows the desktop and mobile layouts with sample devices and drops.
 
 ## Test with your ShareX app
 

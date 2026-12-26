@@ -17,6 +17,9 @@ async function addDirectory(directory, prefix = '') {
 await addDirectory(path.join(root, 'out'));
 if (!zip.file('index.html')) throw new Error('Static export is missing index.html');
 zip.file('config.json', JSON.stringify(plugin, null, 2));
+zip.file('readme.md', await readFile(path.join(root, 'readme.md')));
+zip.file('app_icon.svg', await readFile(path.join(root, 'app_icon.svg')));
+await addDirectory(path.join(root, 'sharex_store_gallery'), 'sharex_store_gallery/');
 const output = path.join(root, 'sharex_dist', `${plugin.package}.zip`);
 await mkdir(path.dirname(output), { recursive: true });
 await writeFile(output, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
