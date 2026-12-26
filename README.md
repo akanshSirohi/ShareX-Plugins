@@ -4,7 +4,7 @@ Repository for [ShareX](https://github.com/akanshSirohi/ShareX) plugins (beta)
 
 ## Next.js starter
 
-Use [sharex.starter.plugin](sharex.starter.plugin/README.md) to develop plugins on your computer with live ShareX messaging and storage. Initialize the hosted SDK in development mode, then enter the connection copied from ShareX Settings in the SDK's draggable bubble. `npm run package` creates a static ZIP that can be installed from the app's Plugins screen.
+Use [sharex.starter.plugin](sharex.starter.plugin/readme.md) to develop plugins on your computer with live ShareX messaging and storage. Initialize the hosted SDK in development mode, then enter the connection copied from ShareX Settings in the SDK's draggable bubble. `npm run package` creates a static ZIP that can be installed from the app's Plugins screen.
 
 ## Set up your computer and phone
 
@@ -33,7 +33,7 @@ To open the dev page on the phone, use `http://YOUR_COMPUTER_LAN_IP:3000`, with 
 
 ## Develop with an AI assistant
 
-Open this repository in your editor or coding assistant. Have it read [AGENTS.md](AGENTS.md) and the [starter README](sharex.starter.plugin/README.md) first. Describe the feature, expected user behavior, and acceptance checks. You handle phone settings and pairing; the assistant can edit code, run terminal checks, and help interpret redacted errors.
+Open this repository in your editor or coding assistant. Have it read [AGENTS.md](AGENTS.md) and the [starter README](sharex.starter.plugin/readme.md) first. Describe the feature, expected user behavior, and acceptance checks. You handle phone settings and pairing; the assistant can edit code, run terminal checks, and help interpret redacted errors.
 
 For a new plugin, copy the starter into a new folder while preserving the original. Update `config.json` and npm metadata first. Choose a unique dot-separated package containing letters, digits, and underscores; `dev.` is reserved. Three-part names are valid: for package `sharex.bingo.plugin`, use folder `sharex.bingo.plugin`. The repository folder must exactly match the full package. The package determines the catalog download path, database namespace, installed route, static asset prefix, and ZIP filename.
 
@@ -99,6 +99,28 @@ Packaging creates `sharex_dist/<package>.zip`. Run it before testing: the starte
 6. Save an installed-mode note, rebuild a change, and reinstall the same package. Verify the change appears and existing data remains. Local ZIP installation can replace the same version and preserves plugin database files.
 
 Test the production plugin through ShareX, since the SDK infers its host and package from the installed URL. Opening `index.html` using `file://` or testing only the dev server does not verify that behavior. The ZIP must have `config.json`, `index.html`, and `_next/` assets at its root, without an enclosing folder.
+
+## Add Plugin Store assets
+
+Put optional Store assets in the plugin's package folder. ShareX loads them when someone browses the Store or opens a plugin's full details page.
+
+```text
+sharex.example.plugin/
+├── config.json
+├── readme.md
+├── app_icon.svg
+├── sharex_store_gallery/
+│   ├── desktop.png
+│   └── mobile.png
+└── sharex_dist/
+    └── sharex.example.plugin.zip
+```
+
+- **Description.** Keep the short listing summary in `config.json` and its matching `apps.json` entry. Put the full description and quick-start instructions in `readme.md` at the plugin root. ShareX renders Markdown and falls back to the catalog summary when the README is missing or empty. Use lowercase `readme.md` for new plugins. The app also accepts `README.md`. Keep the file under 256 KiB.
+- **Icon.** Put one icon at the plugin root. Use `app_icon.svg`, `app_icon.png`, or `app_icon.jpg`. ShareX tries those filenames in that order and uses a default icon if none loads. Keep the icon at or below 1 MiB. Use a readable square image and a self-contained SVG.
+- **Screenshots and images.** Put PNG, JPEG, WebP, GIF, or SVG files at or below 8 MiB each in `sharex_store_gallery/`. The details page shows up to 40 images placed directly in that folder. To place an image within the description, use relative Markdown such as `![Desktop view](sharex_store_gallery/desktop.png)`. Use descriptive alt text and sample data. Keep personal information and development keys out of screenshots.
+
+For ZIP installs, include the README, icon, and gallery at the archive root alongside `config.json` and `index.html`. Preserve the `sharex_store_gallery/` directory inside the ZIP. See Dropboard's [README](sharex.dropboard.plugin/readme.md), [gallery](sharex.dropboard.plugin/sharex_store_gallery), and [packaging script](sharex.dropboard.plugin/scripts/package.mjs) for an example.
 
 ## Maintain the plugin catalog
 
