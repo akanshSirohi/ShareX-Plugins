@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import JSZip from "jszip";
 import { chromium } from "playwright";
 
@@ -58,9 +59,10 @@ async function checkCatalog() {
 function changedPackages(base) {
   if (!base || /^0+$/.test(base)) return catalog;
   const paths = execFileSync("git", ["diff", "--name-only", "-z", base, "HEAD"], { cwd: root, encoding: "utf8" }).split("\0");
-  if (paths.some((path) => path === "apps.json" || path.startsWith(".github/plugin-ci/") ||
-      path === ".github/workflows/plugin-release.yml")) return catalog;
-  return catalog.filter((entry) => paths.some((path) => path.startsWith(entry.package + "/")));
+  const previousCatalog = JSON.parse(execFileSync("git", ["show", base + ":apps.json"], { cwd: root, encoding: "utf8" }));
+  const previousEntries = new Map(previousCatalog.map((entry) => [entry.package, entry]));
+  return catalog.filter((entry) => !isDeepStrictEqual(previousEntries.get(entry.package), entry) ||
+    paths.some((path) => path.startsWith(entry.package + "/")));
 }
 
 async function smoke(browser, entry, protocol) {

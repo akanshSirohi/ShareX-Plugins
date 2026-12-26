@@ -52,7 +52,7 @@ Try these checks with the unchanged starter first to confirm your setup, then re
 | Check | Manual steps | Expected result |
 | --- | --- | --- |
 | Pairing | Open the SDK bubble and connect the first browser with the copied connection. | Bubble reports connected; database controls enable after initialization. |
-| Messaging | Open a second browser or private window, load the same dev page, and pair with the same connection and plugin package. Send a unique message in each direction. | Each other browser receives the message. The starter reports zero recipients when there are no peers. |
+| Messaging | Open a second browser or private window, load the same dev page, and pair with the same connection and plugin package. Send a unique message to the selected browser. | The selected browser receives the message. The send button is disabled when there are no recipients. |
 | Peer changes | Close the second browser, then reopen and pair it. | The connected-browser list updates when the peer leaves and returns. |
 | Persistence | Save a uniquely named note. Refresh and pair again if prompted. | The saved note reappears from the phone database. Message history is in-memory and may disappear on refresh. |
 | Shared storage | After the first browser saves a note, refresh and pair the second browser. | Both clients can read the note. The starter does not automatically refresh notes when another client writes. |

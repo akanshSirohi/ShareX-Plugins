@@ -100,7 +100,8 @@ label {
   font-size: 13px;
   font-weight: 600;
 }
-input {
+input,
+select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line);
@@ -109,6 +110,9 @@ input {
   background: var(--background);
   font: inherit;
   min-width: 0;
+}
+.recipient-label {
+  margin-top: 12px;
 }
 button {
   padding: 12px 18px;
