@@ -2,7 +2,7 @@
   "name": "Bingo",
   "package": "sharex.bingo.plugin",
   "description": "Play live two-player Bingo through ShareX.",
-  "author": "ShareX contributors",
-  "version": "1.0.2",
-  "versionCode": 3
+  "author": "Akansh Sirohi",
+  "version": "1.0.3",
+  "versionCode": 4
 }
