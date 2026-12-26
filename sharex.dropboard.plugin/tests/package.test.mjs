@@ -10,6 +10,10 @@ test('installable static export contains metadata and serves assets under the pl
   assert.deepEqual(catalog.filter((entry) => entry.package === plugin.package), [plugin]);
   const zip = await JSZip.loadAsync(await readFile(new URL(`${plugin.package}/sharex_dist/${plugin.package}.zip`, root)));
   assert.deepEqual(JSON.parse(await zip.file('config.json').async('string')), plugin);
+  assert.ok(zip.file('readme.md'));
+  assert.ok(zip.file('app_icon.svg'));
+  assert.ok(zip.file('sharex_store_gallery/desktop.png'));
+  assert.ok(zip.file('sharex_store_gallery/mobile.png'));
   const html = await zip.file('index.html').async('string');
   const base = `/SharexApp/${plugin.package.replaceAll('.', '-')}`;
   const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css)[^"]*)"/g)].map((match) => match[1]);

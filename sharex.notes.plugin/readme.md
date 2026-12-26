@@ -1,5 +1,13 @@
 # ShareX Notes
 
+Write and organize Markdown notes on the devices connected to your ShareX host. Use Write, Preview, or Split view, and export notes as Markdown or PDF.
+
+## Get started
+
+1. Install Notes from the Plugin Store, start sharing, and open Notes in your browser.
+2. Approve storage and messaging when ShareX prompts you. Create a note and use tags, search, or favorites to find it later.
+3. Keep editing if you disconnect. Drafts stay in the current browser and sync to ShareX after you reconnect.
+
 A Markdown notebook plugin for the ShareX Android app. The application is a fully static HTML/CSS/JS export, created from the provided ShareX plugin starter architecture and compatible with the package-based ShareX plugin installer. No server-side runtime, cloud account, remote APIs or external fonts are required.
 
 ## Features

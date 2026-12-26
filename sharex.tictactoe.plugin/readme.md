@@ -1,5 +1,13 @@
 # Side by Side · Tic Tac Toe
 
+Play a live game of Tic Tac Toe with a friend connected to the same ShareX host.
+
+## Play a game
+
+1. Install Tic Tac Toe in ShareX, start sharing, and open the game in both browsers.
+2. Create a room and share its six-character code with your friend. They enter the code to join.
+3. The host plays X and goes first. Take turns placing marks. Get three in a row, column, or diagonal to win.
+
 A two-player tic tac toe plugin for ShareX. One player opens a room and shares its six-character code; another joins with that code. Each open room has one host and one guest. There is no global room limit: different players can host rooms at the same time.
 
 ## Run with live ShareX
