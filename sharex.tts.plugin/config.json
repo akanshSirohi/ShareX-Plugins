@@ -1,0 +1,8 @@
+{
+  "name": "ShareX Text to Speech",
+  "package": "sharex.tts.plugin",
+  "description": "Generate speech locally with Kokoro or Supertonic 3, listen as it renders, and export WAV or MP3.",
+  "author": "Akansh Sirohi",
+  "version": "1.0.0",
+  "versionCode": 1
+}
