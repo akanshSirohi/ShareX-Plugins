@@ -2,9 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, FileText, FolderOpen, HardDrive, LayoutGrid, Maximize, Minimize, Pencil, Presentation, Search, Sheet, Workflow, Plus, Save, Wifi, WifiOff, Trash2, Users, X } from 'lucide-react';
-import FadeContent from './components/FadeContent';
-import OfficeArtwork, { Tile } from './components/OfficeArtwork';
+import { ArrowDownToLine, ArrowLeft, FileText, FolderOpen, HardDrive, LayoutGrid, Maximize, Minimize, Pencil, Presentation, Search, Sheet, Workflow, Plus, Save, Wifi, WifiOff, Trash2, Users, X } from 'lucide-react';
 import { download, libraryRequest } from './library';
 import { fileMenuSaveOptions } from './editors/file-menu-save';
 
@@ -20,7 +18,6 @@ const newId = () => globalThis.crypto.randomUUID?.() ?? [...crypto.getRandomValu
 const editedName = (name, type) => (name.trim().replace(/\.[^.]+$/, '') || 'Untitled') + '.' + type;
 const message = error => error?.message || 'Something went wrong. Try again.';
 const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
-const motionQuery = '(prefers-reduced-motion: reduce)';
 const installedPath = '/SharexApp/' + packageName.replaceAll('.', '-');
 const routeOf = type => {
   const base = location.pathname.startsWith(installedPath + '/') ? installedPath : '';
@@ -34,26 +31,27 @@ function EditorLoading({ format, file, error, onHome }) {
   const config = formats[format];
 
   return <div className="office-loading">
-    <button type="button" className="button loading-home" onClick={onHome}><ArrowLeft aria-hidden="true" /> Workspace</button>
+    <div className="loading-header">
+      <button type="button" className="button loading-home" onClick={onHome}><ArrowLeft aria-hidden="true" /> Back to files</button>
+      <span>ShareX Office</span>
+    </div>
     <div className="loading-content" role={error ? 'alert' : 'status'}>
-      <div className="loading-art" aria-hidden="true">
-        <span className="loading-orbit" />
-        <span className={'loading-paper ' + config.tone}>
-          <FileIcon type={format} />
-          <span /><span /><span />
-        </span>
+      <div className="loading-document">
+        <FileIcon type={format} />
+        <div>
+          <h1>{error ? 'Unable to open file' : 'Opening ' + config.action.toLowerCase()}</h1>
+          <p className="loading-file"><bdi>{file}</bdi></p>
+        </div>
       </div>
-      <p className="loading-brand">ShareX Office</p>
-      <h1>{error ? 'Unable to open file' : 'Opening ' + config.action.toLowerCase()}</h1>
-      <p className="loading-file">{error || file}</p>
-      {!error && <div className="loading-progress" aria-hidden="true"><span /></div>}
+      {error ? <p className="loading-error">{error} Return to your files to try again.</p>
+        : <div className="loading-progress" aria-hidden="true"><span /></div>}
     </div>
   </div>;
 }
 
 function FileIcon({ type }) {
   const { tone, icon: Icon } = formats[type];
-  return <Tile tone={tone}><Icon aria-hidden="true" /></Tile>;
+  return <span className={'tile ' + tone}><Icon aria-hidden="true" /></span>;
 }
 
 export default function Office({ initialFormat = null }) {
@@ -83,7 +81,6 @@ export default function Office({ initialFormat = null }) {
   const [error, setError] = useState('');
   const [dirty, setDirty] = useState(false);
   const [editorReady, setEditorReady] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(true);
   const [collab, setCollab] = useState(null);
   const [room, setRoom] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -96,10 +93,6 @@ export default function Office({ initialFormat = null }) {
 
   useEffect(() => {
     let active = true;
-    const media = matchMedia(motionQuery);
-    const updateMotion = () => setReducedMotion(media.matches);
-    updateMotion();
-    media.addEventListener('change', updateMotion);
     libraryRequest('readonly', store => store.getAll()).then(list => {
       if (active) setFiles(list);
     }).catch(error => { if (active) setError(message(error)); });
@@ -119,7 +112,6 @@ export default function Office({ initialFormat = null }) {
     }
     return () => {
       active = false;
-      media.removeEventListener('change', updateMotion);
       connection?.disconnect();
       sdk.current = null;
     };
@@ -302,10 +294,10 @@ export default function Office({ initialFormat = null }) {
       if (extension(meta.fileName) !== draft.type) {
         throw new Error('Save in the open file’s format. Use Export for a different format.');
       }
-      let name = meta.fileName;
       const asCopy = meta.reason === 'saveAs';
-      if (asCopy && !meta.isAutomatic && !meta.keepOriginal && name === editedName(title, draft.type)) {
-        const entered = window.prompt('Save As to ShareX', name);
+      let name = asCopy ? meta.fileName : editedName(title, draft.type);
+      if (asCopy && draft.type === 'pptx' && !meta.isAutomatic && !meta.keepOriginal) {
+        const entered = window.prompt('Save As to ShareX', editedName(title, draft.type));
         if (!entered?.trim()) throw new Error('Save canceled.');
         const value = entered.trim();
         name = value.toLowerCase().endsWith('.' + draft.type) ? value : value + '.' + draft.type;
@@ -548,20 +540,10 @@ export default function Office({ initialFormat = null }) {
         </form>
       </dialog>
     </main> : <main className="home">
-      <section className="hero" aria-labelledby="home-title">
-        <div className="hero-inner">
-          <div className="hero-copy">
-            <span className="hero-label">YOUR FILE WORKSPACE</span>
-            <h1 id="home-title">ShareX <em>Office.</em></h1>
-            <p>Open, edit, and share documents, spreadsheets, presentations, and diagrams.</p>
-            <button className="button hero-button" disabled={!!busy} onClick={() => input.current.click()}><FolderOpen /> Open a file <ArrowRight /></button>
-          </div>
-          {reducedMotion ? <OfficeArtwork /> : <FadeContent className="art-animation" trigger="mount" duration={0.72} initialOpacity={0.35}><OfficeArtwork /></FadeContent>}
-        </div>
-      </section>
       <div className="home-body">
         <section className="start-section" aria-labelledby="create-title">
-          <div className="section-heading"><div><h2 id="create-title">Create new</h2><p>Start with a blank file.</p></div></div>
+          <button className="button primary open-file" disabled={!!busy} onClick={() => input.current.click()}><FolderOpen aria-hidden="true" /> Open a file</button>
+          <h2 id="create-title">Create new</h2>
           <div className="app-list">
             {Object.entries(formats).map(([type, config]) => <button className="app-choice" disabled={!!busy} key={type} onClick={() => create(type)}>
               <FileIcon type={type} />
@@ -583,19 +565,21 @@ export default function Office({ initialFormat = null }) {
           </form>}
         </dialog>
         <section className="library" aria-labelledby="files-title">
-          <div className="section-heading library-heading"><div><h2 id="files-title">Your files</h2></div>
+          <div className="library-heading"><h1 id="files-title">Your files</h1>
             <label className="search"><Search aria-hidden="true" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search files" aria-label="Search files" /></label>
           </div>
           <div className="library-tabs" aria-label="File location">
             <button aria-pressed={section === 'recent'} onClick={() => { setSection('recent'); setError(''); }}>On this device</button>
             <button aria-pressed={section === 'host'} disabled={!!busy} onClick={loadHostFiles}>On ShareX</button>
           </div>
+          <div className="library-surface">
+          <div className="file-columns" aria-hidden="true"><span>Name</span><span>Date saved</span></div>
           {(busy || notice || error) && <p className={error ? 'failure' : 'notice'} role={error ? 'alert' : 'status'}>{error || busy || notice}</p>}
           {visible.length ? <ul className="file-list">{visible.map(file => {
             const name = file.name || file.filename;
             return <li key={file.id}><button className="file-open" disabled={!!busy} onClick={() => section === 'host'
               ? run('Opening ShareX file…', async () => navigate({ id: newId(), name, type: extension(name), hostFile: file, blob: (await sdk.current.readFile(file.id)).blob }))
-              : navigate(file)}><FileIcon type={file.type || extension(name)} /><span>{name}</span><time>{file.modified ? date.format(file.modified) : ''}</time><ArrowRight aria-hidden="true" /></button>
+              : navigate(file)}><FileIcon type={file.type || extension(name)} /><span><bdi>{name}</bdi></span><time>{(file.modified || file.createdAt) ? date.format(file.modified || file.createdAt) : ''}</time></button>
               <button type="button" className="file-action" disabled={!!busy} title="Rename file" aria-label={'Rename ' + name} onClick={() => chooseFileAction(file, 'rename')}><Pencil aria-hidden="true" /></button>
               <button type="button" className="file-action" disabled={!!busy} title="Delete file" aria-label={'Delete ' + name} onClick={() => chooseFileAction(file, 'delete')}><Trash2 aria-hidden="true" /></button>
             </li>;
@@ -603,12 +587,10 @@ export default function Office({ initialFormat = null }) {
             <strong>{section === 'host' && !connected ? 'Connect to ShareX to see your files' : query ? 'No matching files' : 'No saved files yet'}</strong>
             <p>{section === 'host' && !connected ? 'Open Office from a ShareX host or connect with the development bubble.' : query ? 'Try a different file name.' : 'Create or open a file, then save it to this location.'}</p>
           </div></div>}
+          </div>
         </section>
       </div>
       <footer className="office-credits">Editing powered by <a href="https://christophervr.github.io/ooxml/" target="_blank" rel="noreferrer">OOXML Office</a>, created by Christopher van Rooyen and contributors.</footer>
     </main>}
   </>;
 }
-
-
-
