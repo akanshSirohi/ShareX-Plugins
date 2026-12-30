@@ -23,6 +23,14 @@ test('catalog entry matches the installable Office archive and its bundled credi
   assert.match(html, /Christopher van Rooyen/);
   assert.ok(zip.file('licenses/ooxml-core/LICENSE'));
   assert.ok(zip.file('app_icon.svg'));
+  for (const screenshot of ['01-workspace', '02-documents', '03-spreadsheets', '04-presentations', '05-diagrams']) {
+    const path = 'sharex_store_gallery/' + screenshot + '.png';
+    assert.ok(zip.file(path), path);
+    const pixels = await zip.file(path).async('nodebuffer');
+    assert.deepEqual(pixels, await readFile(new URL('../' + path, import.meta.url)));
+    assert.equal(pixels.readUInt32BE(16), 1440);
+    assert.equal(pixels.readUInt32BE(20), 900);
+  }
   for (const format of ['docx', 'xlsx', 'pptx', 'vsdx']) {
     const route = zip.file(format + '/index.html');
     assert.ok(route, format + ' must be directly accessible in the installed plugin');

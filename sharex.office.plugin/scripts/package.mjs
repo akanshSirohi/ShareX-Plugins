@@ -17,6 +17,7 @@ async function addDirectory(directory, prefix = '') {
 }
 
 await addDirectory(path.join(root, 'out'));
+await addDirectory(path.join(root, 'sharex_store_gallery'), 'sharex_store_gallery/');
 if (!zip.file('index.html')) throw new Error('Static export is missing index.html');
 for (const filename of ['config.json', 'readme.md', 'app_icon.svg']) {
   zip.file(filename, await readFile(path.join(root, filename)));
