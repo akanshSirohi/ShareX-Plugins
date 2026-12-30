@@ -4,6 +4,10 @@ Create and edit Word documents (`.docx`), Excel workbooks (`.xlsx`), PowerPoint 
 
 Editor views fill the browser window. Each format has a direct link (`/docx`, `/xlsx`, `/pptx`, and `/vsdx`). Use the browser Back button or **Workspace home** to return to your files. Open **ShareX Menu** in the editor ribbon for file actions, collaboration, and browser fullscreen. In the phone presentation layout, those commands are available through the compact ShareX Menu.
 
+## Screenshots
+
+![ShareX Office desktop workspace with saved documents, spreadsheets, presentations, and diagrams](sharex_store_gallery/01-workspace.png)
+
 ## Save files
 
 In Word, Excel, and PowerPoint, **File > Save** and **File > Save As** use the connected ShareX host. Visio offers **Save to ShareX** and **Save As to ShareX** in its File menu. Use **Save locally** or **Save As locally** for the device library, and **Export** for downloads.

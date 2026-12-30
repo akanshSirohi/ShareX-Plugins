@@ -3,6 +3,6 @@
   "package": "sharex.office.plugin",
   "description": "Create, edit, share, and collaborate on documents, spreadsheets, slides, and diagrams.",
   "author": "Akansh Sirohi",
-  "version": "1.0.0",
-  "versionCode": 1
+  "version": "1.0.1",
+  "versionCode": 2
 }
